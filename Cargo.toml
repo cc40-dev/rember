@@ -1,0 +1,8 @@
+[package]
+name = "rember"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+toml = "1.1.8"
+serde = "1.0.229"
