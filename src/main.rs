@@ -3,32 +3,45 @@ use std::env;
 use std::fs;
 use std::os::unix::process::CommandExt;
 use std::process::Command;
+use std::path::PathBuf;
 
 fn print_usage() {
-    // Its more clear using more than one print statement, and it does the same thing anyways
-    println!("\n  rember is a tool used for saving and running complex");
-    println!("  commands under simpler named entries.");
-    println!();
-    println!("  Saving:");
-    println!("    rember + \"actual command\" name");
-    println!("  Removing:");
-    println!("    rember - name");
-    println!("  Running:");
-    println!("    rember name");
-    println!("  To list all saved rember entries:");
-    println!("    rember -ls");
-    println!("  For help again:");
-    println!("    rember -h\n");
+    println!(concat!(
+        "\n  rember is a tool used for saving and running complex"
+        , "\n  commands under simpler named entries."
+        , "\n  Saving:"
+        , "\n    rember + \"actual command\" name"
+        , "\n  Removing:"
+        , "\n    rember - name"
+        , "\n  Running:"
+        , "\n    rember name"
+        , "\n  To list all saved rember entries:"
+        , "\n    rember -ls"
+        , "\n  For help again:"
+        , "\n    rember -h\n"
+    ));
 }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let bin_path = env::current_exe().expect("Cannot find location of rember binary");
-    let rember_data_path = bin_path
-        .parent()
-        .expect("Cannot find location of rember directory")
-        .join("rember.toml");
 
+    // path to ~/.config/rember/ and create if it doesnt exist
+    let config_dir_path = env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| {
+            let home = env::var_os("HOME")
+                .expect("Cannot find home directory");
+            PathBuf::from(home)
+                .join(".config")
+        })
+        .join("rember");
+    fs::create_dir_all(&config_dir_path)
+        .expect("Could not create rember config directory");
+
+    // path to ~/.config/rember/rember.toml to store data and create if it doesnt exist
+    let rember_data_path = config_dir_path
+        .join("rember.toml");
     if !rember_data_path.exists() {
         println!("No rember.toml file found, creating new one:");
         let rember_data: HashMap<String, String> = HashMap::new();
@@ -97,7 +110,9 @@ fn main() {
             .arg("-c")
             .arg(rember_data.get(&args[1]).expect("Couldnt get name"))
             .exec();
+            // rember stops running after .exec instead running only the saved command
 
         println!("Could not execute");
+        // unreached unless could not execute
     }
 }
