@@ -16,7 +16,7 @@ fn print_usage() {
         , "\n  Running:"
         , "\n    rember name"
         , "\n  To list all saved rember entries:"
-        , "\n    rember -ls"
+        , "\n    rember -l"
         , "\n  For help again:"
         , "\n    rember -h\n"
     ));
@@ -58,7 +58,7 @@ fn main() {
     if args.len() < 2 || args[1] == "-h" {
         // display usage
         print_usage();
-    } else if args[1] == "-ls" {
+    } else if args[1] == "-l" {
         println!("\n{}", rember_data_toml);
     } else if args[1] == "+" {
         // save command
